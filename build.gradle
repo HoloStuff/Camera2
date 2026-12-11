@@ -1,0 +1,75 @@
+plugins {
+    id 'com.android.application' version '8.13.2'
+}
+
+android {
+    namespace 'com.android.camera2'
+    compileSdk 25
+    buildToolsVersion '35.0.0'
+    ndkVersion System.getenv('ANDROID_NDK_VERSION') ?: '30.0.16248370'
+
+    defaultConfig {
+        applicationId 'com.android.camera2.kitkat'
+        minSdk 21
+        targetSdk 22
+        versionCode 20002010
+        versionName '2.0.002'
+
+        externalNativeBuild {
+            ndkBuild {
+                arguments 'APP_STL:=c++_static'
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src', 'src_pd', 'src_pd_gcam']
+            res.srcDirs = ['res']
+        }
+    }
+
+    externalNativeBuild {
+        ndkBuild {
+            path 'jni/Android.mk'
+        }
+    }
+
+    signingConfigs {
+        release {
+            def ksPath = System.getenv("KEYSTORE_PATH")
+            if (ksPath != null && !ksPath.isEmpty()) {
+                storeFile file(ksPath)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            }
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard.flags'
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'com.android.support:support-v13:25.4.0'
+    implementation 'com.adobe.xmp:xmpcore:5.1.3'
+}
